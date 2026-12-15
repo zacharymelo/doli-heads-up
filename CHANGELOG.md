@@ -2,7 +2,7 @@
 
 ## 0.3.22
 
-- **Updates reach browsers that cached the old script.** Dolibarr links a module's script from the page head with no version in its address, so after an update Safari, on iPhone above all, kept running the old copy: in 0.3.21 the **Linked object** field showed its help text but no search box. The script is now `js/headsup-main.js`, linked from the page footer with the file's date, as the stylesheet already was.
+- **Updates reach browsers that cached the old script.** Dolibarr links a module's script from the page head with no version in its address, so after an update Safari, on iPhone above all, kept running the old copy: in 0.3.21 the **Linked object** field showed its help text but no search box. The script is now `js/headsup-main.js`, linked from the page footer with a fingerprint of its content, and so is the stylesheet (which had its file date), so a new version always changes the address even when a deploy keeps old file dates.
 - The first page loaded after updating may reload itself once, when the browser still runs the old cached script, so the old and new scripts never both run.
 - Turning the module off and on is not needed. Doing so stops Dolibarr linking the old `js/headsup.js`, which is now an empty placeholder.
 

@@ -450,20 +450,40 @@ class ActionsHeadsup
 
 		// Dolibarr links module stylesheets with no version in the address, so after
 		// an update browsers (Safari above all) keep using the old copy. Link it again
-		// with the file's date, so each deploy is fetched fresh. Same rules, so the
-		// second copy changes nothing once the cache has caught up.
-		$cssfile = dol_buildpath('/headsup/css/headsup.css', 0);
-		if ($cssfile && is_file($cssfile)) {
-			$this->resprints .= '<link rel="stylesheet" type="text/css" href="'.dol_escape_htmltag(dol_buildpath('/headsup/css/headsup.css', 1).'?v='.filemtime($cssfile)).'">'."\n";
+		// with a fingerprint of its content, so each deploy is fetched fresh. Same rules,
+		// so the second copy changes nothing once the cache has caught up.
+		$cssurl = $this->assetUrl('/headsup/css/headsup.css');
+		if ($cssurl) {
+			$this->resprints .= '<link rel="stylesheet" type="text/css" href="'.dol_escape_htmltag($cssurl).'">'."\n";
 		}
 
-		// The script, for the same reason, is linked here with the file's date rather than
+		// The script, for the same reason, is linked here with its fingerprint rather than
 		// declared in module_parts (which links it from the head with no version). After
 		// window.HEADSUP, so it is there when the script runs.
-		$jsfile = dol_buildpath('/headsup/js/headsup-main.js', 0);
-		if ($jsfile && is_file($jsfile)) {
-			$this->resprints .= '<script nonce="'.getNonce().'" src="'.dol_escape_htmltag(dol_buildpath('/headsup/js/headsup-main.js', 1).'?v='.filemtime($jsfile)).'"></script>'."\n";
+		$jsurl = $this->assetUrl('/headsup/js/headsup-main.js');
+		if ($jsurl) {
+			$this->resprints .= '<script nonce="'.getNonce().'" src="'.dol_escape_htmltag($jsurl).'"></script>'."\n";
 		}
 		return 0;
+	}
+
+	/**
+	 * A module file's address with ?v= and a fingerprint of its content, so a browser
+	 * fetches it again whenever it changes. The content, not the file's date: a deploy
+	 * that keeps old dates (cp -p, rsync -t, some unzips) would otherwise leave the
+	 * address, and so the cached copy, unchanged.
+	 *
+	 * @param string $path  Path under the module root, e.g. '/headsup/js/headsup-main.js'
+	 * @return string       The URL, or '' when the file is missing
+	 */
+	private function assetUrl($path)
+	{
+		$file = dol_buildpath($path, 0);
+		if (!$file || !is_file($file)) {
+			return '';
+		}
+		$hash = md5_file($file);
+		$v = $hash ? substr($hash, 0, 12) : (string) filemtime($file);
+		return dol_buildpath($path, 1).'?v='.$v;
 	}
 }

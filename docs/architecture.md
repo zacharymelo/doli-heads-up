@@ -91,7 +91,7 @@ Both are skipped when the user assigns themselves or when **To-do on assignment*
 | Context | Hook | Does |
 |---|---|---|
 | `main` | `printTopRightMenu` | The flag icon, open count and its menu |
-| `main` | `printCommonFooter` | `window.HEADSUP`: URLs, token, rights, setup choices and the page's record; then `headsup.css` and `headsup-main.js` with the file's date (see [Scripts and caching](#scripts-and-caching)) |
+| `main` | `printCommonFooter` | `window.HEADSUP`: URLs, token, rights, setup choices and the page's record; then `headsup.css` and `headsup-main.js` with a fingerprint of their content (see [Scripts and caching](#scripts-and-caching)) |
 | `main` | `doActions` | The event card's `action=headsup_status` links (checks the token and who may change it); on the Modify form's save, the linked object chosen there |
 | `main` | `formObjectOptions` | The **Linked object** field on a to-do's Modify form |
 | `main` | `addMoreActionsButtons` | The progress slider and **Status: …** button on the event card |
@@ -103,8 +103,8 @@ Hooks provided for other modules: `headsupBeforeFlag` (context `headsupflag`) an
 
 Dolibarr links the stylesheets and scripts a module declares in `module_parts` from the page head, with no version in the address. After an update, browsers (Safari above all) keep using the copy they cached. So:
 
-- `headsup.css` is declared, and linked again by `printCommonFooter` with `?v=` and the file's date.
-- `headsup-main.js` is not declared. `printCommonFooter` links it with the file's date, after `window.HEADSUP`.
+- `headsup.css` is declared, and linked again by `printCommonFooter` with `?v=` and a fingerprint of its content (`ActionsHeadsup::assetUrl()`), not its date, so a deploy that keeps old file dates still changes the address.
+- `headsup-main.js` is not declared. `printCommonFooter` links it the same way, after `window.HEADSUP`.
 - Up to 0.3.21 the script was `js/headsup.js`, declared in `module_parts`. Installs keep that link (the `MAIN_MODULE_HEADSUP_JS` constant) until the module is turned off and on, so the file stays as a placeholder that only sets `window.HEADSUP_STUB`. `modHeadsup::init()` deletes the constant, since core only clears the constants of parts the descriptor still declares.
 - If `headsup-main.js` finds the head's `headsup.js` but no `HEADSUP_STUB`, a cached copy of the old full script has already run. It re-fetches that file with `cache: 'reload'` and reloads the page once (a `sessionStorage` flag stops a loop) rather than doubling every handler.
 
